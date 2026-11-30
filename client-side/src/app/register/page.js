@@ -2,32 +2,50 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { signUp } from "@/lib/auth-client";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
 
-    const userData = {
-      name,
-      email,
-      password,
-    };
+    setLoading(true);
+    setError("");
+    setSuccess("");
 
-    console.log(userData);
-    alert("Registration form submitted!");
+    try {
+      const { data, error } = await signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
 
-    setName("");
-    setEmail("");
-    setPassword("");
+      if (error) {
+        setError(error.message);
+        return;
+      }
+
+      setSuccess("Account created successfully!");
+
+      setName("");
+      setEmail("");
+      setPassword("");
+    } catch (err) {
+      console.log("Registration Error:", err);
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-100 p-5">
-      {/* Register Card */}
       <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
         {/* Header */}
         <div className="mb-7 text-center">
@@ -41,6 +59,19 @@ export default function RegisterPage() {
             Register a new account to get started.
           </p>
         </div>
+
+        {/* Messages */}
+        {error && (
+          <p className="mb-5 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+            {error}
+          </p>
+        )}
+
+        {success && (
+          <p className="mb-5 rounded-lg bg-green-50 p-3 text-sm text-green-600">
+            {success}
+          </p>
+        )}
 
         {/* Form */}
         <form onSubmit={handleRegister} className="space-y-5">
@@ -88,16 +119,22 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create a password"
               className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              minLength={8}
               required
             />
+
+            <p className="mt-1 text-xs text-gray-400">
+              Password must be at least 8 characters.
+            </p>
           </div>
 
           {/* Submit */}
           <button
             type="submit"
-            className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700"
+            disabled={loading}
+            className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Create Account
+            {loading ? "Creating Account..." : "Create Account"}
           </button>
         </form>
 
