@@ -1,27 +1,107 @@
+import { toNodeHandler } from "better-auth/node";
+import { auth } from "./auth.js";
 import dotenv from "dotenv";
 import { MongoClient, ObjectId } from "mongodb";
 import cors from "cors";
 import express from "express";
+
+dotenv.config();
+
 const app = express();
 const PORT = 5000;
 
-dotenv.config();
 const client = new MongoClient(process.env.MONGODB_URI);
 
-// ========Middleware========
-app.use(express.json());
-app.use(cors());
+// ======== CORS MIDDLEWARE ========
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  }),
+);
+
+// ======== BETTER AUTH ========
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
+// ======== JSON MIDDLEWARE ========
 app.use(express.json());
 
-// ========GET API========
+// ======== DASHBOARD USERS API ========
+app.get("/dashboard-users", async (req, res) => {
+  try {
+    const db = client.db("userManagementDB");
+
+    const usersCollection = db.collection("users");
+    const authUsersCollection = db.collection("user");
+
+    const [oldUsers, authUsers] = await Promise.all([
+      usersCollection
+        .find(
+          {},
+          {
+            projection: {
+              name: 1,
+              email: 1,
+              createdAt: 1,
+            },
+          },
+        )
+        .toArray(),
+
+      authUsersCollection
+        .find(
+          {},
+          {
+            projection: {
+              id: 1,
+              name: 1,
+              email: 1,
+              createdAt: 1,
+            },
+          },
+        )
+        .toArray(),
+    ]);
+
+    const formattedOldUsers = oldUsers.map((user) => ({
+      id: user._id.toString(),
+      name: user.name || "Unnamed User",
+      email: user.email || "",
+      source: "legacy",
+      createdAt: user.createdAt || null,
+    }));
+
+    const formattedAuthUsers = authUsers.map((user) => ({
+      id: user.id || user._id?.toString(),
+      name: user.name || "Unnamed User",
+      email: user.email || "",
+      source: "auth",
+      createdAt: user.createdAt || null,
+    }));
+
+    const allUsers = [...formattedOldUsers, ...formattedAuthUsers];
+
+    res.send(allUsers);
+  } catch (error) {
+    console.error("Dashboard Users Error:", error);
+
+    res.status(500).send({
+      message: "Failed to fetch dashboard users",
+    });
+  }
+});
+
+// ======== GET ALL CRUD USERS API ========
 app.get("/users", async (req, res) => {
   const db = client.db("userManagementDB");
   const usersCollection = db.collection("users");
+
   const users = await usersCollection.find().toArray();
+
   res.send(users);
 });
 
-// ======== GET SINGLE USER ========
+// ======== GET SINGLE USER API ========
 app.get("/users/:id", async (req, res) => {
   const db = client.db("userManagementDB");
   const usersCollection = db.collection("users");
@@ -46,16 +126,18 @@ app.get("/users/:id", async (req, res) => {
   res.send(user);
 });
 
-// ========POST API========
+// ======== POST USER API ========
 app.post("/users", async (req, res) => {
   const db = client.db("userManagementDB");
   const usersCollection = db.collection("users");
   const newUser = req.body;
+
   const result = await usersCollection.insertOne(newUser);
+
   res.send(result);
 });
 
-// ========PATCH API========
+// ======== PATCH USER API ========
 app.patch("/users/:id", async (req, res) => {
   const db = client.db("userManagementDB");
   const usersCollection = db.collection("users");
@@ -85,7 +167,7 @@ app.patch("/users/:id", async (req, res) => {
   });
 });
 
-// ========DELETE API========
+// ======== DELETE USER API ========
 app.delete("/users/:id", async (req, res) => {
   const db = client.db("userManagementDB");
   const usersCollection = db.collection("users");
@@ -112,10 +194,11 @@ app.delete("/users/:id", async (req, res) => {
   });
 });
 
-// ======= LISTEN/SERVER START FROM HERE =========
+// ======== DATABASE CONNECTION ========
 async function connectDB() {
   try {
     await client.connect();
+
     const db = client.db("userManagementDB");
     const usersCollection = db.collection("users");
 
@@ -135,6 +218,7 @@ async function connectDB() {
     }
 
     console.log("MongoDB Connected Successfully!");
+
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });
