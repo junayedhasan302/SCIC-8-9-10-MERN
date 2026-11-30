@@ -1,16 +1,38 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
-const users = [
-  { id: 1, name: "Rahim", email: "rahim@gmail.com", role: "User" },
-  { id: 2, name: "Karim", email: "karim@gmail.com", role: "Admin" },
-  { id: 3, name: "Nusrat", email: "nusrat@gmail.com", role: "User" },
-  { id: 4, name: "Sakib", email: "sakib@gmail.com", role: "User" },
-];
+export default function UserDetails({ params }) {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-export default async function UserDetails({ params }) {
-  const { id } = await params;
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const { id } = await params;
+        const res = await fetch(`http://localhost:5000/users/${id}`);
+        if (!res.ok) {
+          setUser(null);
+          return;
+        }
 
-  const user = users.find((user) => user.id === Number(id));
+        const data = await res.json();
+        setUser(data);
+      } catch (error) {
+        console.log("Error:", error);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadUser();
+  }, [params]);
+
+  if (loading) {
+    return <h1 className="p-6 text-2xl">Loading User...</h1>;
+  }
 
   if (!user) {
     return <h1 className="p-6 text-2xl">User Not Found!</h1>;
@@ -24,15 +46,11 @@ export default async function UserDetails({ params }) {
         <h2 className="mb-4 text-xl font-bold">{user.name}</h2>
 
         <p className="mb-2">
-          <strong>ID:</strong> {user.id}
+          <strong>ID:</strong> {user._id}
         </p>
 
         <p className="mb-2">
           <strong>Email:</strong> {user.email}
-        </p>
-
-        <p className="mb-5">
-          <strong>Role:</strong> {user.role}
         </p>
 
         <Link href="/users" className="text-blue-600 underline">

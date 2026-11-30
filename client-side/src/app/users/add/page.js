@@ -7,7 +7,7 @@ export default function AddUserPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const newUser = {
@@ -15,12 +15,29 @@ export default function AddUserPage() {
       email: email,
     };
 
-    console.log(newUser);
+    try {
+      const res = await fetch("http://localhost:5000/users", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newUser),
+      });
 
-    alert("User data collected successfully!");
+      const data = await res.json();
 
-    setName("");
-    setEmail("");
+      if (res.ok) {
+        alert("User Added Successfully!");
+
+        setName("");
+        setEmail("");
+      } else {
+        alert(data.message || "Failed to add user!");
+      }
+    } catch (error) {
+      console.log("Error:", error);
+      alert("Something went wrong!");
+    }
   };
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
@@ -8,35 +8,66 @@ export default function EditUserPage() {
   const params = useParams();
   const id = params.id;
 
-  // Temporary user data
-  const users = [
-    { id: 1, name: "Rahim", email: "rahim@gmail.com" },
-    { id: 2, name: "Karim", email: "karim@gmail.com" },
-    { id: 3, name: "Nusrat", email: "nusrat@gmail.com" },
-    { id: 4, name: "Sakib", email: "sakib@gmail.com" },
-  ];
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const user = users.find((user) => user.id === Number(id));
+  // ======== GET USER ========
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const res = await fetch(`http://localhost:5000/users/${id}`);
 
-  const [name, setName] = useState(user?.name || "");
-  const [email, setEmail] = useState(user?.email || "");
+        if (!res.ok) {
+          return;
+        }
 
-  const handleSubmit = (e) => {
+        const user = await res.json();
+
+        setName(user.name);
+        setEmail(user.email);
+      } catch (error) {
+        console.log("Error:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadUser();
+  }, [id]);
+
+  // ======== UPDATE USER ========
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const updatedUser = {
-      id: Number(id),
       name: name,
       email: email,
     };
 
-    console.log(updatedUser);
+    try {
+      const res = await fetch(`http://localhost:5000/users/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updatedUser),
+      });
+      const data = await res.json();
 
-    alert("User updated successfully!");
+      if (res.ok) {
+        alert("User Updated Successfully!");
+      } else {
+        alert(data.message || "Failed to update user!");
+      }
+    } catch (error) {
+      console.log("Error:", error);
+      alert("Something went wrong!");
+    }
   };
 
-  if (!user) {
-    return <h1 className="p-6 text-2xl">User Not Found!</h1>;
+  if (loading) {
+    return <h1 className="p-6 text-2xl">Loading User...</h1>;
   }
 
   return (
