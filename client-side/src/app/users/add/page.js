@@ -41,52 +41,90 @@ export default function AddUserPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-100 p-6">
-      <h1 className="mb-2 text-3xl font-bold">Add New User</h1>
+    <main className="min-h-screen bg-gray-100 p-5 md:p-10">
+      <div className="mx-auto max-w-3xl">
+        {/* Header */}
+        <div className="mb-8">
+          <p className="mb-2 text-sm font-semibold text-blue-600">
+            USER MANAGEMENT SYSTEM
+          </p>
 
-      <p className="mb-6 text-gray-600">Enter user information below.</p>
+          <h1 className="text-3xl font-bold text-gray-900">Add New User</h1>
 
-      <form
-        onSubmit={handleSubmit}
-        className="max-w-md space-y-4 rounded bg-white p-6"
-      >
-        <div>
-          <label className="mb-2 block font-medium">Name</label>
-
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Enter name"
-            className="w-full rounded border p-3"
-            required
-          />
+          <p className="mt-2 text-gray-500">
+            Enter user information to create a new account.
+          </p>
         </div>
 
-        <div>
-          <label className="mb-2 block font-medium">Email</label>
+        {/* Form Card */}
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-gray-900">
+              User Information
+            </h2>
 
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Enter email"
-            className="w-full rounded border p-3"
-            required
-          />
+            <p className="mt-1 text-sm text-gray-500">
+              Fill in the details below.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Name */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Full Name
+              </label>
+
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter user's name"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                required
+              />
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Email Address
+              </label>
+
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter user's email"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                required
+              />
+            </div>
+
+            {/* Buttons */}
+            <div className="flex flex-wrap gap-3 border-t border-gray-100 pt-5">
+              <button
+                type="submit"
+                className="rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700"
+              >
+                + Add User
+              </button>
+
+              <Link
+                href="/users"
+                className="rounded-lg border border-gray-300 px-6 py-3 font-medium text-gray-700 transition hover:bg-gray-100"
+              >
+                ← Back to Users
+              </Link>
+            </div>
+          </form>
         </div>
 
-        <button
-          type="submit"
-          className="rounded bg-blue-600 px-5 py-3 text-white hover:bg-blue-700"
-        >
-          Add User
-        </button>
-
-        <Link href="/users" className="ml-4 text-blue-600 underline">
-          Back to Users
-        </Link>
-      </form>
+        {/* Footer */}
+        <p className="mt-8 text-center text-sm text-gray-400">
+          User Management System · Built with Next.js, Express & MongoDB
+        </p>
+      </div>
     </main>
   );
 }

@@ -43,68 +43,122 @@ export default function UsersPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-100 p-6">
-      <h1 className="mb-2 text-3xl font-bold">All Users</h1>
+    <main className="min-h-screen bg-gray-100 p-5 md:p-10">
+      <div className="mx-auto max-w-6xl">
+        {/* Header */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-blue-600">
+              USER MANAGEMENT SYSTEM
+            </p>
+            <h1 className="text-3xl font-bold text-gray-900">All Users</h1>
+            <p className="mt-2 text-gray-500">
+              Manage all registered users from here.
+            </p>
+          </div>
 
-      <p className="mb-6 text-gray-600">Manage all registered users.</p>
+          <Link
+            href="/users/add"
+            className="rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition hover:bg-blue-700"
+          >
+            + Add New User
+          </Link>
+        </div>
 
-      <div className="mb-5 flex gap-4">
-        <Link href="/" className="text-blue-600 underline">
-          Dashboard
-        </Link>
+        {/* Navigation */}
+        <div className="mb-6 flex gap-5">
+          <Link
+            href="/"
+            className="text-sm font-medium text-gray-600 hover:text-blue-600"
+          >
+            ← Dashboard
+          </Link>
+        </div>
 
-        <Link href="/users/add" className="text-blue-600 underline">
-          Add New User
-        </Link>
-      </div>
+        {/* User List Card */}
+        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          {/* Card Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-6">
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">User List</h2>
+              <p className="mt-1 text-sm text-gray-500">All registered users</p>
+            </div>
 
-      <div className="rounded bg-white p-5">
-        <h2 className="mb-4 text-xl font-bold">User List ({users.length})</h2>
+            <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-semibold text-blue-700">
+              Total: {users.length}
+            </span>
+          </div>
 
-        {loading ? (
-          <p className="py-5 text-center">Loading users...</p>
-        ) : (
-          <>
-            {users.map((user) => (
-              <div
-                key={user._id}
-                className="flex flex-wrap items-center justify-between gap-3 border-b py-4"
-              >
-                <div>
-                  <h3 className="font-semibold">{user.name}</h3>
-                  <p className="text-gray-500">{user.email}</p>
-                </div>
-
-                <div className="flex gap-4">
-                  <Link
-                    href={`/users/${user._id}`}
-                    className="text-blue-600 underline"
-                  >
-                    Details
-                  </Link>
-
-                  <Link
-                    href={`/users/edit/${user._id}`}
-                    className="text-green-600 underline"
-                  >
-                    Edit
-                  </Link>
-
-                  <button
-                    onClick={() => handleDelete(user._id)}
-                    className="text-red-600 underline"
-                  >
-                    Delete
-                  </button>
-                </div>
+          {/* Users */}
+          <div className="p-6">
+            {loading ? (
+              <p className="py-10 text-center text-gray-500">
+                Loading users...
+              </p>
+            ) : users.length === 0 ? (
+              <div className="py-12 text-center">
+                <p className="text-lg font-semibold text-gray-700">
+                  No users found
+                </p>
+                <p className="mt-2 text-sm text-gray-500">
+                  Add a new user to get started.
+                </p>
               </div>
-            ))}
+            ) : (
+              <div className="space-y-3">
+                {users.map((user) => (
+                  <div
+                    key={user._id}
+                    className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-200 p-4 transition hover:border-blue-200 hover:bg-gray-50"
+                  >
+                    {/* User Info */}
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-600">
+                        {user.name.charAt(0).toUpperCase()}
+                      </div>
 
-            {users.length === 0 && (
-              <p className="py-5 text-center text-gray-500">No users found.</p>
+                      <div>
+                        <h3 className="font-semibold text-gray-900">
+                          {user.name}
+                        </h3>
+                        <p className="text-sm text-gray-500">{user.email}</p>
+                      </div>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/users/${user._id}`}
+                        className="rounded-md bg-blue-50 px-3 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-100"
+                      >
+                        Details
+                      </Link>
+
+                      <Link
+                        href={`/users/edit/${user._id}`}
+                        className="rounded-md bg-green-50 px-3 py-2 text-sm font-medium text-green-600 transition hover:bg-green-100"
+                      >
+                        Edit
+                      </Link>
+
+                      <button
+                        onClick={() => handleDelete(user._id)}
+                        className="rounded-md bg-red-50 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
-          </>
-        )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <p className="mt-8 text-center text-sm text-gray-400">
+          User Management System · Built with Next.js, Express & MongoDB
+        </p>
       </div>
     </main>
   );

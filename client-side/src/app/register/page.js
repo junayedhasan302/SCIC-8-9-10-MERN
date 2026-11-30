@@ -26,59 +26,88 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 p-6">
-      <div className="w-full max-w-md rounded-lg bg-white p-8 shadow">
-        <h1 className="mb-2 text-3xl font-bold">Create Account</h1>
-        <p className="mb-6 text-gray-500">Register a new account.</p>
+    <main className="flex min-h-screen items-center justify-center bg-gray-100 p-5">
+      {/* Register Card */}
+      <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+        {/* Header */}
+        <div className="mb-7 text-center">
+          <p className="mb-2 text-sm font-semibold text-blue-600">
+            USER MANAGEMENT SYSTEM
+          </p>
 
-        <form onSubmit={handleRegister} className="space-y-4">
+          <h1 className="text-3xl font-bold text-gray-900">Create Account</h1>
+
+          <p className="mt-2 text-gray-500">
+            Register a new account to get started.
+          </p>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleRegister} className="space-y-5">
+          {/* Name */}
           <div>
-            <label className="mb-1 block font-medium">Name</label>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Full Name
+            </label>
+
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter your name"
-              className="w-full rounded border p-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               required
             />
           </div>
 
+          {/* Email */}
           <div>
-            <label className="mb-1 block font-medium">Email</label>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Email Address
+            </label>
+
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
-              className="w-full rounded border p-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               required
             />
           </div>
 
+          {/* Password */}
           <div>
-            <label className="mb-1 block font-medium">Password</label>
+            <label className="mb-2 block text-sm font-semibold text-gray-700">
+              Password
+            </label>
+
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create a password"
-              className="w-full rounded border p-3"
+              className="w-full rounded-lg border border-gray-300 px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               required
             />
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
-            className="w-full rounded bg-blue-600 p-3 font-semibold text-white hover:bg-blue-700"
+            className="w-full rounded-lg bg-blue-600 p-3 font-semibold text-white transition hover:bg-blue-700"
           >
-            Register
+            Create Account
           </button>
         </form>
 
-        <p className="mt-5 text-center text-gray-600">
+        {/* Login Link */}
+        <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{" "}
-          <Link href="/login" className="text-blue-600 underline">
+          <Link
+            href="/login"
+            className="font-semibold text-blue-600 hover:underline"
+          >
             Login
           </Link>
         </p>

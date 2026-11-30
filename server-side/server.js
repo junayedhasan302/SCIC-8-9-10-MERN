@@ -56,34 +56,56 @@ app.post("/users", async (req, res) => {
 });
 
 // ========PATCH API========
-app.patch("/users/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const user = users.find((user) => user.id === id);
+app.patch("/users/:id", async (req, res) => {
+  const db = client.db("userManagementDB");
+  const usersCollection = db.collection("users");
+  const id = req.params.id;
 
-  if (!user) {
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({
+      message: "Invalid User ID",
+    });
+  }
+
+  const updatedUser = req.body;
+
+  const result = await usersCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: updatedUser },
+  );
+
+  if (result.matchedCount === 0) {
     return res.status(404).send({
       message: "User Not Found",
     });
   }
 
-  user.name = req.body.name;
-  user.email = req.body.email;
-
-  res.send(user);
+  res.send({
+    message: "User Updated Successfully",
+  });
 });
 
 // ========DELETE API========
-app.delete("/users/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const userIndex = users.findIndex((user) => user.id === id);
+app.delete("/users/:id", async (req, res) => {
+  const db = client.db("userManagementDB");
+  const usersCollection = db.collection("users");
+  const id = req.params.id;
 
-  if (userIndex === -1) {
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({
+      message: "Invalid User ID",
+    });
+  }
+
+  const result = await usersCollection.deleteOne({
+    _id: new ObjectId(id),
+  });
+
+  if (result.deletedCount === 0) {
     return res.status(404).send({
       message: "User Not Found",
     });
   }
-
-  users.splice(userIndex, 1);
 
   res.send({
     message: "User Deleted Successfully",
